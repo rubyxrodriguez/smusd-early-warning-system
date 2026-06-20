@@ -1,0 +1,10 @@
+# Ignore everything
+*
+
+# Except these
+!app.py
+!README.md
+!requirements.txt
+!models/
+!models/*.pkl
+!.gitignore
