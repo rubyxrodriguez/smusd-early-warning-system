@@ -167,6 +167,30 @@ st.markdown(f"""
 
     #MainMenu {{visibility: hidden;}}
     footer {{visibility: hidden;}}
+
+    /* ── Force widget labels and main content text to be visible ── */
+    section[data-testid="stMain"] [data-testid="stWidgetLabel"] p,
+    section[data-testid="stMain"] [data-testid="stWidgetLabel"] span,
+    section[data-testid="stMain"] .stSelectbox label,
+    section[data-testid="stMain"] .stToggle label p,
+    section[data-testid="stMain"] .stFileUploader label {{
+        color: #1a1a2e !important;
+    }}
+
+    /* ── Spinner / loading text ── */
+    [data-testid="stSpinner"] p,
+    [data-testid="stSpinner"] span,
+    .stSpinner p,
+    .stSpinner span,
+    div[data-testid="stSpinner"] > div > p {{
+        color: #002147 !important;
+        font-weight: 700 !important;
+        font-size: 1rem !important;
+    }}
+    /* Spinner animation color */
+    [data-testid="stSpinner"] svg circle {{
+        stroke: #002147 !important;
+    }}
 </style>
 """, unsafe_allow_html=True)
 
@@ -485,7 +509,10 @@ with tab1:
                                     )
 
                     for w in app_warnings:
-                        st.info(w) if w.startswith("ℹ️") else st.warning(w)
+                        if w.startswith("ℹ️"):
+                            st.markdown(f'<div style="background:#E8F0FE;border:1px solid #4A7CCA;border-radius:8px;padding:0.8rem 1rem;color:#1a1a2e;font-size:0.88rem;margin-bottom:0.5rem;">{w}</div>', unsafe_allow_html=True)
+                        else:
+                            st.markdown(f'<div style="background:#FFF3CD;border:1px solid #E6A817;border-radius:8px;padding:0.8rem 1rem;color:#5a3e00;font-size:0.88rem;margin-bottom:0.5rem;">{w}</div>', unsafe_allow_html=True)
 
                     if results:
                         st.session_state["results_df"] = pd.DataFrame(results)
@@ -508,7 +535,7 @@ with tab1:
         st.markdown('<p class="section-header">Template Downloads</p>', unsafe_allow_html=True)
         col_a, col_b, col_c = st.columns(3)
         with col_a:
-            st.markdown("**Elementary / Middle (single year)**")
+            st.markdown('<p style="color:#1a1a2e;font-weight:700;font-size:0.9rem;margin-bottom:0.3rem;">Elementary / Middle (single year)</p>', unsafe_allow_html=True)
             st.download_button("⬇️ Download",
                 data=pd.DataFrame(columns=["perm_id","first_name","last_name",
                     "grade_level_code","years_in_el","sped_flag",
@@ -516,7 +543,7 @@ with tab1:
                 file_name="template_elem_mid_single.csv", mime="text/csv",
                 use_container_width=True)
         with col_b:
-            st.markdown("**Elementary / Middle (multi-year)**")
+            st.markdown('<p style="color:#1a1a2e;font-weight:700;font-size:0.9rem;margin-bottom:0.3rem;">Elementary / Middle (multi-year)</p>', unsafe_allow_html=True)
             st.download_button("⬇️ Download",
                 data=pd.DataFrame(columns=["perm_id","first_name","last_name",
                     "grade_level_code","school_year","years_in_el","sped_flag",
@@ -524,7 +551,7 @@ with tab1:
                 file_name="template_elem_mid_multi.csv", mime="text/csv",
                 use_container_width=True)
         with col_c:
-            st.markdown("**High School**")
+            st.markdown('<p style="color:#1a1a2e;font-weight:700;font-size:0.9rem;margin-bottom:0.3rem;">High School</p>', unsafe_allow_html=True)
             st.download_button("⬇️ Download",
                 data=pd.DataFrame(columns=["perm_id","first_name","last_name",
                     "grade_level_code","school_year","years_in_el","sped_flag",
@@ -601,7 +628,7 @@ with tab2:
                   "Student ID":("Student ID",True)}[sort_by]
         df_display = df_display.sort_values(sc, ascending=sa)
 
-        st.markdown(f"Showing **{len(df_display):,}** students")
+        st.markdown(f'<p style="color:#1a1a2e;font-size:0.9rem;margin:0.3rem 0;">Showing <strong style="color:#002147;">{len(df_display):,}</strong> students</p>', unsafe_allow_html=True)
         st.dataframe(df_display, use_container_width=True, hide_index=True)
 
         # Downloads
@@ -649,7 +676,7 @@ with tab2:
 
             flagged_display = df_display[df_display["At Risk"] == "⚠️ At Risk"]
             if len(flagged_display) == 0:
-                st.info("No at-risk students in current filter view.")
+                st.markdown('<div style="background:#E8F0FE;border:1px solid #4A7CCA;border-radius:8px;padding:0.8rem 1rem;color:#1a1a2e;font-size:0.88rem;">No at-risk students in current filter view.</div>', unsafe_allow_html=True)
             else:
                 show_n = min(20, len(flagged_display))
                 if len(flagged_display) > 20:
@@ -736,7 +763,7 @@ with tab3:
 
     ca, cb = st.columns(2)
     with ca:
-        st.markdown("**Model Performance (v21)**")
+        st.markdown('<p style="color:#002147;font-weight:800;font-size:1rem;margin-bottom:0.5rem;">Model Performance (v21)</p>', unsafe_allow_html=True)
         st.dataframe(pd.DataFrame({
             "Stream":    ["Elementary (Gr 1–5)","Middle School (Gr 6–8)","High School (Gr 9–12)"],
             "Algorithm": ["CatBoost","CatBoost","CatBoost"],
@@ -746,7 +773,7 @@ with tab3:
             "Threshold": [0.60, 0.65, 0.35],
         }), use_container_width=True, hide_index=True)
 
-        st.markdown("**What SHAP means**")
+        st.markdown('<p style="color:#002147;font-weight:800;font-size:1rem;margin-bottom:0.5rem;">What SHAP means</p>', unsafe_allow_html=True)
         st.markdown(f"""<div class="info-box">
             SHAP explains <em>why</em> each student was flagged. For every at-risk student
             it shows which factors pushed the risk score up (🔴) or down (🟢) and by how much.
@@ -756,31 +783,36 @@ with tab3:
         </div>""", unsafe_allow_html=True)
 
     with cb:
-        st.markdown("**Top risk factors by stream**")
-        st.markdown("""
-**Elementary (Gr 1–5)**
-1. Lexile score vs grade peers
-2. Low Lexile × years in EL
-3. Special education status
-4. Lexile trajectory (year-over-year)
-5. Absence trend
-
-**Middle School (Gr 6–8)**
-1. Lexile score vs grade peers
-2. Low Lexile × years in EL
-3. Special education status *(stronger here)*
-4. Declining Lexile × years in EL
-5. Years in EL program
-
-**High School (Gr 9–12)**
-1. Absence trend (year-over-year) *(#1 driver)*
-2. High absences × years in EL
-3. CAASPP ELA score vs grade peers
-4. Special education status
-5. Years in EL program
-
-*No Lexile for HS — attendance takes over as the primary signal.*
-        """)
+        st.markdown('<p style="color:#002147;font-weight:800;font-size:1rem;margin-bottom:0.5rem;">Top risk factors by stream</p>', unsafe_allow_html=True)
+        st.markdown('''
+<div style="color:#1a1a2e; font-size:0.88rem; line-height:1.8;">
+<p style="color:#002147;font-weight:800;margin:0.7rem 0 0.3rem 0;">Elementary (Gr 1–5)</p>
+<ol style="margin:0; padding-left:1.2rem; color:#1a1a2e;">
+<li>Lexile score vs grade peers</li>
+<li>Low Lexile × years in EL</li>
+<li>Special education status</li>
+<li>Lexile trajectory (year-over-year)</li>
+<li>Absence trend</li>
+</ol>
+<p style="color:#002147;font-weight:800;margin:0.7rem 0 0.3rem 0;">Middle School (Gr 6–8)</p>
+<ol style="margin:0; padding-left:1.2rem; color:#1a1a2e;">
+<li>Lexile score vs grade peers</li>
+<li>Low Lexile × years in EL</li>
+<li>Special education status <em>(stronger here)</em></li>
+<li>Declining Lexile × years in EL</li>
+<li>Years in EL program</li>
+</ol>
+<p style="color:#002147;font-weight:800;margin:0.7rem 0 0.3rem 0;">High School (Gr 9–12)</p>
+<ol style="margin:0; padding-left:1.2rem; color:#1a1a2e;">
+<li>Absence trend year-over-year <em>(#1 driver)</em></li>
+<li>High absences × years in EL</li>
+<li>CAASPP ELA score vs grade peers</li>
+<li>Special education status</li>
+<li>Years in EL program</li>
+</ol>
+<p style="color:#555; font-style:italic; margin-top:0.7rem; font-size:0.82rem;">
+No Lexile for HS — attendance takes over as the primary signal.</p>
+</div>''', unsafe_allow_html=True)
 
     st.markdown("---")
     st.markdown(f"""<div class="info-box">
